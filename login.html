@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login & Products — TindahanPH</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --ok: #4ade80;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 800; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+    .input-wrap { position: relative; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .toggle-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+    }
+    .row-between {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: var(--muted); margin-bottom: 18px;
+    }
+    .check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .link { color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; padding: 0; font-size: 13px; }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 11px; border: none;
+      background: var(--primary); color: #0f172a; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .err {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+      display: none; background: rgba(248, 113, 113, 0.14); border: 1px solid var(--danger); color: #fecaca;
+    }
+    .err.show { display: block; }
+
+    /* Shop Screen */
+    #shopView { display: none; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 18px; }
+    .user-pill { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+    .nav-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.nav-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary) !important; color: #0f172a !important; border: none !important; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .badge {
+      background: var(--primary); color: #0f172a; border-radius: 999px;
+      padding: 1px 7px; font-size: 11px; font-weight: 800; margin-left: 4px;
+    }
+
+    .grid {
+      max-width: 1160px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .img {
+      height: 130px; border-radius: 10px; background: var(--surface-2);
+      display: grid; place-items: center; font-size: 54px;
+    }
+    .title { margin: 0; font-size: 16px; font-weight: 700; }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .price { font-size: 19px; font-weight: 800; color: var(--ok); }
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: auto; }
+    .actions button {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; z-index: 20; }
+    .overlay.open { display: block; }
+    .modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(92vw, 440px); max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; z-index: 30; display: none; gap: 10px;
+    }
+    .modal.open { display: grid; }
+    .modal button {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .box { background: var(--surface-2); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+    .qty { display: inline-flex; align-items: center; gap: 6px; }
+    .qty button { padding: 2px 8px; }
+    .danger { color: var(--danger) !important; border-color: var(--danger) !important; background: transparent !important; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card" novalidate>
+      <h1>Sign In</h1>
+      <p class="sub">16 years old pataas lang ang puwedeng mag-login.</p>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="field">
+        <label for="age">Age</label>
+        <input id="age" type="number" min="1" max="120" step="1" placeholder="16 pataas" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input id="password" type="password" placeholder="••••••••" required />
+          <button type="button" class="toggle-btn" id="togglePw" onclick="togglePassword()">Show</button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <label class="check"><input id="remember" type="checkbox" /> Remember me</label>
+        <button type="button" class="link" onclick="fillDemo()">Fill demo</button>
+      </div>
+
+      <button type="submit" class="btn">Log In</button>
+      <div id="err" class="err"></div>
+    </form>
+  </section>
+
+  <!-- SHOP VIEW -->
+  <section id="shopView">
+    <header>
+      <div class="brand-group">
+        <div class="brand">Products</div>
+        <span class="user-pill" id="userBadge"></span>
+      </div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="openOrders()">Orders <span class="badge" id="orderCount">0</span></button>
+        <button class="nav-btn btn-primary" onclick="openCart()">Cart <span class="badge" id="cartCount">0</span></button>
+        <button class="nav-btn danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="grid" id="grid"></main>
+
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <div class="modal" id="cartModal">
+      <div class="row"><h3 style="margin:0;">Cart</h3><button onclick="closeAll()">×</button></div>
+      <div id="cartItems" class="box"></div>
+      <div class="row"><strong>Total</strong><strong id="cartTotal" style="color:var(--ok);">₱0.00</strong></div>
+      <button class="btn-primary" id="toCheckoutBtn" onclick="openCheckout()">Checkout</button>
+    </div>
+
+    <div class="modal" id="checkoutModal">
+      <div class="row"><h3 style="margin:0;">Order Details</h3><button onclick="closeAll()">×</button></div>
+      <div id="checkoutSummary" class="box"></div>
+      <input id="name" type="text" placeholder="Full Name" />
+      <input id="phone" type="tel" placeholder="Mobile Number" />
+      <textarea id="addr" rows="2" placeholder="Delivery Address"></textarea>
+      <select id="pay">
+        <option value="COD">Cash on Delivery (COD)</option>
+        <option value="GCash">GCash</option>
+        <option value="Maya">Maya</option>
+      </select>
+      <button class="btn-primary" onclick="placeOrder()">Place Order</button>
+    </div>
+
+    <div class="modal" id="ordersModal">
+      <div class="row"><h3 style="margin:0;">Orders</h3><button onclick="closeAll()">×</button></div>
+      <div id="ordersList" style="display:grid; gap:8px;"></div>
+    </div>
+  </section>
+
+  <script>
+    const SESSION_KEY = "tindahanSession";
+
+    function togglePassword() {
+      const pw = document.getElementById("password");
+      const btn = document.getElementById("togglePw");
+      const hidden = pw.type === "password";
+      pw.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "Hide" : "Show";
+    }
+
+    function fillDemo() {
+      document.getElementById("email").value = "customer@tindahan.ph";
+      document.getElementById("age").value = "18";
+      document.getElementById("password").value = "123456";
+      setErr("");
+    }
+
+    function setErr(msg) {
+      const el = document.getElementById("err");
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
+    function enterShop(email, age) {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("shopView").style.display = "block";
+      document.getElementById("userBadge").textContent = `${email} • Age ${age}`;
+      if (!document.getElementById("name").value) {
+        document.getElementById("name").value = email.split("@")[0];
+      }
+      renderGrid();
+      renderBadges();
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      closeAll();
+      document.getElementById("shopView").style.display = "none";
+      document.getElementById("loginView").style.display = "grid";
+      document.getElementById("loginForm").reset();
+      setErr("");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const ageRaw = document.getElementById("age").value.trim();
+      const age = Number(ageRaw);
+      const pw = document.getElementById("password").value;
+      const remember = document.getElementById("remember").checked;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return setErr("Maglagay ng valid na email address.");
+      }
+      if (!ageRaw || !Number.isInteger(age) || age < 1 || age > 120) {
+        return setErr("Maglagay ng valid na age.");
+      }
+      if (age < 16) {
+        return setErr("Bawal mag-login: dapat 16 years old pataas.");
+      }
+      if (pw.length < 6) {
+        return setErr("Dapat at least 6 characters ang password.");
+      }
+
+      const session = JSON.stringify({ email, age });
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, session);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, session);
+      }
+      setErr("");
+      enterShop(email, age);
+    });
+
+    // Products & Order App
+    const seed = [
+      { id: 1, name: "Wireless Earbuds", price: 1299, stock: 12, icon: "🎧" },
+      { id: 2, name: "Mechanical Keyboard", price: 2450, stock: 6, icon: "⌨️" },
+      { id: 3, name: "Oversized Tee", price: 549, stock: 20, icon: "👕" },
+      { id: 4, name: "Canvas Tote Bag", price: 380, stock: 15, icon: "👜" },
+      { id: 5, name: "Insulated Tumbler", price: 690, stock: 18, icon: "🥤" },
+      { id: 6, name: "Desk LED Lamp", price: 890, stock: 9, icon: "💡" },
+      { id: 7, name: "Barako Coffee 500g", price: 380, stock: 25, icon: "☕" },
+      { id: 8, name: "Honey Butter Chips", price: 195, stock: 30, icon: "🥨" }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("minProd") || "null") || structuredClone(seed);
+    let cart = JSON.parse(localStorage.getItem("minCart") || "[]");
+    let orders = JSON.parse(localStorage.getItem("minOrders") || "[]");
+
+    const peso = n => "₱" + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function save() {
+      localStorage.setItem("minProd", JSON.stringify(products));
+      localStorage.setItem("minCart", JSON.stringify(cart));
+      localStorage.setItem("minOrders", JSON.stringify(orders));
+      renderGrid();
+      renderBadges();
+    }
+
+    function renderBadges() {
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("orderCount").textContent = orders.length;
+    }
+
+    function renderGrid() {
+      document.getElementById("grid").innerHTML = products.map(p => `
+        <article class="card">
+          <div class="img">${p.icon}</div>
+          <h3 class="title">${p.name}</h3>
+          <div class="meta"><span>Stock: ${p.stock}</span><span class="price">${peso(p.price)}</span></div>
+          <div class="actions">
+            <button class="btn-primary" ${p.stock <= 0 ? "disabled" : ""} onclick="addCart(${p.id})">${p.stock <= 0 ? "Out" : "Add to Cart"}</button>
+            <button ${p.stock <= 0 ? "disabled" : ""} onclick="buyNow(${p.id})">Order</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return;
+      const item = cart.find(c => c.id === id);
+      const next = (item ? item.qty : 0) + 1;
+      if (next > p.stock) return alert("Max stock reached.");
+      if (item) item.qty++;
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      save();
+    }
+
+    function buyNow(id) {
+      cart = [];
+      addCart(id);
+      openCheckout();
+    }
+
+    function changeQty(id, d) {
+      const item = cart.find(c => c.id === id);
+      const p = products.find(x => x.id === id);
+      if (!item || !p) return;
+      const next = item.qty + d;
+      if (next > p.stock) return alert("Max stock reached.");
+      if (next <= 0) cart = cart.filter(c => c.id !== id);
+      else item.qty = next;
+      save();
+      openCart();
+    }
+
+    const cartTotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+    function showModal(id) {
+      closeAll();
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeAll() {
+      document.getElementById("overlay").classList.remove("open");
+      document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+    }
+
+    function openCart() {
+      document.getElementById("cartItems").innerHTML = cart.map(i => `
+        <div class="row">
+          <span>${i.name} (${peso(i.price * i.qty)})</span>
+          <div class="qty">
+            <button onclick="changeQty(${i.id}, -1)">-</button>
+            <span>${i.qty}</span>
+            <button onclick="changeQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("") || `<span style="color:var(--muted);">Empty cart</span>`;
+      document.getElementById("cartTotal").textContent = peso(cartTotal());
+      document.getElementById("toCheckoutBtn").disabled = cart.length === 0;
+      showModal("cartModal");
+    }
+
+    function openCheckout() {
+      if (!cart.length) return;
+      document.getElementById("checkoutSummary").innerHTML =
+        cart.map(i => `<div class="row"><span>${i.qty}× ${i.name}</span><strong>${peso(i.price * i.qty)}</strong></div>`).join("") +
+        `<div class="row" style="border-top:1px solid var(--border); padding-top:6px;"><strong>Total</strong><strong style="color:var(--ok);">${peso(cartTotal())}</strong></div>`;
+      showModal("checkoutModal");
+    }
+
+    function placeOrder() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const addr = document.getElementById("addr").value.trim();
+      const pay = document.getElementById("pay").value;
+      if (!name || !phone || !addr) return alert("Kumpletuhin ang name, phone, at address.");
+
+      for (const item of cart) {
+        const p = products.find(x => x.id === item.id);
+        if (!p || p.stock < item.qty) return alert("Kulang stock para sa " + item.name);
+        p.stock -= item.qty;
+      }
+
+      const ref = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      orders.unshift({
+        ref, name, pay, status: "Pending",
+        total: cartTotal(),
+        items: cart.map(i => `${i.qty}× ${i.name}`).join(", ")
+      });
+      cart = [];
+      save();
+      alert(`Order placed! Ref: ${ref}`);
+      openOrders();
+    }
+
+    function openOrders() {
+      document.getElementById("ordersList").innerHTML = orders.map((o, idx) => `
+        <div class="box">
+          <div class="row"><strong>${o.ref}</strong><span>${o.status}</span></div>
+          <div style="font-size:12px; color:var(--muted);">${o.items} • ${o.pay}</div>
+          <div class="row">
+            <strong style="color:var(--ok);">${peso(o.total)}</strong>
+            ${o.status === "Pending" ? `<button class="danger" onclick="cancelOrder(${idx})">Cancel</button>` : ""}
+          </div>
+        </div>
+      `).join("") || `<p style="color:var(--muted); margin:0;">No orders yet.</p>`;
+      showModal("ordersModal");
+    }
+
+    function cancelOrder(idx) {
+      const o = orders[idx];
+      if (!o || o.status !== "Pending") return;
+      o.items.split(", ").forEach(part => {
+        const [qtyStr, ...rest] = part.split("× ");
+        const qty = parseInt(qtyStr, 10);
+        const name = rest.join("× ");
+        const p = products.find(x => x.name === name);
+        if (p && !isNaN(qty)) p.stock += qty;
+      });
+      o.status = "Cancelled";
+      save();
+      openOrders();
+    }
+
+    // Auto-enter shop if already logged in and age >= 16
+    const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "null");
+    if (existing?.email && Number(existing?.age) >= 16) enterShop(existing.email, Number(existing.age));
+  </script>
+</body>
+</html>
+
